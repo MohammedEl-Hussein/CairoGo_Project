@@ -1,0 +1,56 @@
+{
+  "segmentation": {
+    "method": "KMeans",
+    "k": 5,
+    "features": [
+      "log_requests",
+      "fail_rate",
+      "avg_fare",
+      "avg_distance_km",
+      "avg_surge",
+      "avg_eta_min",
+      "night_share"
+    ],
+    "scaled": true,
+    "silhouette": 0.2219643255636577,
+    "stability_ari": 0.9925528402231425,
+    "stability_method": "mean pairwise ARI of 5 K-means runs with different seeds (n_init=10 each)"
+  },
+  "segment_interpretations": {
+    "0": "High-fare customers: 12% of customers (644), 4.5 requests each, failure rate 0.10, average fare 183 EGP, distance 18.3 km, night share 0.16.",
+    "1": "Night riders: 15% of customers (788), 4.0 requests each, failure rate 0.24, average fare 79 EGP, distance 10.4 km, night share 0.87.",
+    "2": "Surge-exposed customers: 29% of customers (1523), 6.7 requests each, failure rate 0.06, average fare 101 EGP, distance 7.7 km, night share 0.04.",
+    "3": "High-failure customers: 22% of customers (1152), 6.4 requests each, failure rate 0.45, average fare 100 EGP, distance 13.6 km, night share 0.08.",
+    "4": "Occasional riders: 23% of customers (1222), 2.5 requests each, failure rate 0.02, average fare 85 EGP, distance 9.8 km, night share 0.08."
+  },
+  "local_k": {
+    "k_selected_on": "train_only",
+    "n_resamples": 5,
+    "delta_cost_mean": -0.00396664412891593,
+    "delta_cost_std": 0.04126212241204173,
+    "claim": "no_difference",
+    "mean_k_by_zone_type": {
+      "airport": 6.414864808548485,
+      "downtown": 2.2278606382368946,
+      "midtown": 2.830769830769797,
+      "new_city": 7.38855447776761,
+      "suburb": 5.882292503410454
+    },
+    "failure_case_trip_ids": [
+      122249,
+      122251,
+      123199
+    ],
+    "failure_reasons": [
+      "Trip 122249 failed but was predicted safe (p=0.00): its 3 nearest training trips had labels [0, 0, 0] (k_i [1, 1, 1], mean consensus 0.00), so the neighbour average ignored what made this request risky or safe (ETA 8.9 min, surge 1.1, downtown pickup, weather missing).",
+      "Trip 122251 failed but was predicted safe (p=0.00): its 3 nearest training trips had labels [0, 0, 0] (k_i [1, 1, 1], mean consensus 0.00), so the neighbour average ignored what made this request risky or safe (ETA 11.8 min, surge 1.0, downtown pickup, weather missing).",
+      "Trip 123199 did not fail but was predicted risky (p=1.00): its 3 nearest training trips had labels [1, 1, 1] (k_i [3, 3, 3], mean consensus 1.00), so the neighbour average ignored what made this request risky or safe (ETA 10.3 min, surge 1.0, midtown pickup, weather clear)."
+    ]
+  },
+  "validation_local_k": {
+    "auc": 0.8683017142857142,
+    "recall_at_15": 0.5231578947368422,
+    "brier": 0.09854162420629387,
+    "cost": 0.3175586854460094
+  }
+}

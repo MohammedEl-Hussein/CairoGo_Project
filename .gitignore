@@ -1,0 +1,11 @@
+# raw course data - NEVER commit (the ZIP must not contain it either)
+CairoGo_pack_v10/
+CairoGo_common/
+reviews/
+# local environment and junk
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+# built submission zips
+*.zip
