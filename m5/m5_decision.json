@@ -1,0 +1,89 @@
+{
+  "rules_version": "V4",
+  "policy_name": "lambda-priced greedy (proposed)",
+  "public_holdout": {
+    "n_requests": 2858,
+    "capacity": 428,
+    "budget": 8574.0,
+    "n_actions": 428,
+    "total_cost": 8300.0,
+    "est_benefit": {
+      "no_action": 0.0,
+      "top_risk_contact": 2910.77,
+      "cost_aware": 7042.72,
+      "proposed": 7089.3
+    }
+  },
+  "segments_analysis": {
+    "validation": "last 20% of trips.csv in time order; history from the first 80% only; true labels",
+    "policy_without_segments_sim": 13039.0,
+    "policy_with_segments_sim": 12820.5,
+    "difference": -218.5,
+    "difference_std": 134.2,
+    "claim": "no_difference",
+    "explanation": "To test whether customer segments improve decisions, we used the validation split (the last 20 percent of trips.csv in time order) and the true outcomes. The policy without segments gained 13039.0 EGP in simulation. The policy that blends each customer's own loss with the average loss of their segment gained 12820.5 EGP, which is 218.5 EGP lower (difference -218.5, bootstrap std 134.2). Since 218.5 is smaller than 2 x 134.2 = 268.4, the difference is not clear enough to call, so our claim is no_difference: the segments did not improve the decisions. A likely reason is that each customer's own completed-trip history already gives the loss estimate, so the segment average adds little.",
+    "segment_table": [
+      {
+        "cluster": -1,
+        "n_requests": 101,
+        "mean_est_loss": 51.78,
+        "share_actioned": 0.198
+      },
+      {
+        "cluster": 0,
+        "n_requests": 298,
+        "mean_est_loss": 122.48,
+        "share_actioned": 0.0805
+      },
+      {
+        "cluster": 1,
+        "n_requests": 295,
+        "mean_est_loss": 90.92,
+        "share_actioned": 0.1797
+      },
+      {
+        "cluster": 2,
+        "n_requests": 1010,
+        "mean_est_loss": 138.31,
+        "share_actioned": 0.099
+      },
+      {
+        "cluster": 3,
+        "n_requests": 735,
+        "mean_est_loss": 118.33,
+        "share_actioned": 0.2354
+      },
+      {
+        "cluster": 4,
+        "n_requests": 419,
+        "mean_est_loss": 83.56,
+        "share_actioned": 0.1384
+      }
+    ]
+  },
+  "calibration": {
+    "method": "isotonic regression",
+    "split": "fit on the first half of the validation split (time order), tested on the second half",
+    "brier_before": 0.05155,
+    "brier_after": 0.05121
+  },
+  "uncertainty": {
+    "metric": "recall_at_15",
+    "point": 0.7105,
+    "ci_low": 0.6846,
+    "ci_high": 0.7388,
+    "method": "bootstrap over validation requests",
+    "n_resamples": 1000
+  },
+  "error_by_group": {
+    "group": "pickup_zone_type",
+    "miss_rate": {
+      "airport": 0.0619,
+      "downtown": 0.1736,
+      "midtown": 0.1374,
+      "new_city": 0.7725,
+      "suburb": 0.1403
+    },
+    "worst_group": "new_city"
+  }
+}

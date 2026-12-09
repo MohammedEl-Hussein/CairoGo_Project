@@ -1,0 +1,32 @@
+[
+  {
+    "review_id": "56a453a55f",
+    "nb_pred": "Bad",
+    "svm_pred": "Very bad",
+    "why": "The reviewer says the food sounded great and mentions two good things, so NB, which adds up each word separately, counted words like great, good and nice as positive evidence and chose Bad, while the SVM gave more weight to gross, waste and never and chose the correct label Very bad."
+  },
+  {
+    "review_id": "3318ac36f8",
+    "nb_pred": "Very bad",
+    "svm_pred": "Very good",
+    "why": "The reviewer is shopping for an iPhone speaker and recalls a very bad past experience, so NB was pushed toward Very bad by words like phone, iphone, amazon and jobs, while the SVM focused on positive words like pleasantly, definitely and nice and chose Very good, which is closer to the true label Excellent."
+  },
+  {
+    "review_id": "f99bdacfe9",
+    "nb_pred": "Excellent",
+    "svm_pred": "Very good",
+    "why": "This reviewer loves the place and says the staff is friendly and the food is delicious, so NB treated words like love, hangout and staff as strong evidence for the top label Excellent, while the SVM also counted words such as but, move and really and settled one step lower on Very good."
+  },
+  {
+    "review_id": "3b7fa0d52c",
+    "nb_pred": "Bad",
+    "svm_pred": "Very good",
+    "why": "The review is mixed because it calls the store standard fare but complains that parking can be atrocious, so NB was pushed to Bad by words like atrocious and walmart, while the SVM relied on milder words like standard, packed and bit and chose Very good."
+  },
+  {
+    "review_id": "a1d76021d2",
+    "nb_pred": "Very good",
+    "svm_pred": "Excellent",
+    "why": "This review has only two short sentences praising the martinis and the modern bar, so NB relied on topic words like martini, bar and modern to choose Very good, while the SVM gave weight to words like crazy, lounge and get and chose the higher label Excellent."
+  }
+]

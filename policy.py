@@ -20,64 +20,99 @@ COST = {a: RULES["actions"][a]["cost"] for a in ACTIONS}
 EFF = {a: RULES["actions"][a]["effectiveness"] for a in ACTIONS}
 
 
-def capacity(n): return int(math.floor(RULES["capacity_share"] * n + 1e-9))      # complete - do not change
-def budget(n): return RULES["budget_per_request"] * n                              # complete - do not change
+def capacity(n): return int(math.floor(RULES["capacity_share"] * n + 1e-9))      
+def budget(n): return RULES["budget_per_request"] * n                              
 
 
-def eligible(req, action):                                                         # complete - do not change
+def eligible(req, action):                                                         
     if action == "REASSIGN_DRIVER":
         e = pd.to_numeric(req.eta_estimate_min, errors="coerce"); return (e.notna() & (e > 5)).to_numpy()
     return np.ones(len(req), dtype=bool)
 
 
-def order(score, trip_id):                                                          # complete: published tie-break
+def order(score, trip_id):                                                        
     return np.lexsort((np.asarray(trip_id), -np.asarray(score)))
 
 
 def est_loss(req, history):
     """Estimated failure loss in EGP for every request (see DECISION_RULES.json 'loss')."""
     # TODO: map each request's customer_id to completed_trips (unknown customer = 0), cap at trip_cap, then base_loss + per_completed_trip * trips
-    raise NotImplementedError("TODO: map each request's customer_id to completed_trips (unknown c")
+    L = RULES["loss"]
+    trips = req.customer_id.map(history).fillna(0).to_numpy(float)         
+    loss = L["base_loss"] + L["per_completed_trip"] * np.minimum(trips, L["trip_cap"])
+    return trips, loss
 
 
 def eib(p, loss, action):
     """Estimated incremental benefit of one action: p_fail * effectiveness * loss - cost (NO_ACTION = 0)."""
     # TODO: implement the formula from DECISION_NOTES.md
-    raise NotImplementedError("TODO: implement the formula from DECISION_NOTES.md")
+    p = np.asarray(p, float); loss = np.asarray(loss, float)
+    if action == "NO_ACTION":
+        return np.zeros(len(p))
+    return p * EFF[action] * loss - COST[action]
 
 
-def no_action(req, p, loss): return np.array(["NO_ACTION"] * len(req), dtype=object)   # baseline 1 (complete)
+def no_action(req, p, loss): return np.array(["NO_ACTION"] * len(req), dtype=object)   
 
 
 def top_risk_contact(req, p, loss):
     """Baseline 2: the floor(15% N) highest p_fail requests get CONTACT_CUSTOMER, everything else NO_ACTION."""
     # TODO: use order(p, req.trip_id) and capacity(len(req))
-    raise NotImplementedError("TODO: use order(p, req.trip_id) and capacity(len(req))")
+    acts = np.array(["NO_ACTION"] * len(req), dtype=object)
+    top = order(p, req.trip_id)[:capacity(len(req))]
+    acts[top] = "CONTACT_CUSTOMER"
+    return acts
+
+REAL = ["CONTACT_CUSTOMER", "REASSIGN_DRIVER", "OFFER_INCENTIVE"]
 
 
 def best_action(req, p, loss, lam=0.0):
     """For each request: the eligible action with the highest positive EIB - lam * cost (NO_ACTION if none)."""
     # TODO: loop over the three real actions, ignore ineligible ones and those with EIB <= 0
-    raise NotImplementedError("TODO: loop over the three real actions, ignore ineligible ones and")
+    n = len(req)
+    best_score = np.zeros(n); best_act = np.array(["NO_ACTION"] * n, dtype=object)
+    for a in REAL:
+        score = eib(p, loss, a) - lam * COST[a]
+        ok = eligible(req, a) & (score > 0) & (score > best_score)
+        best_score = np.where(ok, score, best_score)
+        best_act = np.where(ok, a, best_act)
+    return best_act, best_score
 
+def greedy_fill(req, acts, score):
+    """Take requests in published order (score desc, trip_id asc) until capacity is full;
+    skip a request whose action no longer fits the remaining budget (no downgrade)."""
+    n = len(req); cap = capacity(n); money = budget(n)
+    out = np.array(["NO_ACTION"] * n, dtype=object); used = 0; spent = 0.0
+    for i in order(score, req.trip_id):
+        if used >= cap: break
+        if acts[i] == "NO_ACTION": continue
+        if spent + COST[acts[i]] <= money:
+            out[i] = acts[i]; used += 1; spent += COST[acts[i]]
+    return out
 
 def cost_aware(req, p, loss):
     """Baseline 3: each request's best positive-EIB action; take requests by that EIB (published order) until capacity;
     skip a request whose action no longer fits the remaining budget (no downgrade)."""
     # TODO: implement exactly as described in DECISION_NOTES.md
-    raise NotImplementedError("TODO: implement exactly as described in DECISION_NOTES.md")
-
+    acts, score = best_action(req, p, loss, lam=0.0)
+    return greedy_fill(req, acts, score)
 
 def proposed(req, p, loss):
     """YOUR policy. It must respect every constraint. It does not have to beat the baselines (explain honestly if it does not)."""
     # TODO: design your own policy (example idea: put a price lam on each EGP of budget)
-    raise NotImplementedError("TODO: design your own policy (example idea: put a price lam on eac")
-
+    best_plan, best_total = None, -1e18
+    for lam in np.arange(0.0, 1.01, 0.05):
+        acts, score = best_action(req, p, loss, lam=lam)
+        plan = greedy_fill(req, acts, score)
+        total = sum(float(eib([p[i]], [loss[i]], a)[0]) for i, a in enumerate(plan) if a != "NO_ACTION")
+        if total > best_total + 1e-9:
+            best_plan, best_total = plan, total
+    return best_plan
 
 POLICIES = {"no_action": no_action, "top_risk_contact": top_risk_contact, "cost_aware": cost_aware, "proposed": proposed}
 
 
-def check(req, actions):                                                              # complete - do not change
+def check(req, actions):                                                              
     a = pd.Series(actions, dtype=object); bad = []
     if not a.isin(ACTIONS).all(): bad.append("unknown action")
     for x in ACTIONS:
