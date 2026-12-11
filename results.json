@@ -76,8 +76,8 @@
   },
   "knn_scaling": "scaled or unscaled",
   "investigation": {
-    "recall_before_fix": null,
-    "recall_after_fix": null
+    "recall_before_fix": 0.17685589519650655,
+    "recall_after_fix": 0.7620087336244541
   },
   "local_k": {
     "k_selected_on": "train_only",
