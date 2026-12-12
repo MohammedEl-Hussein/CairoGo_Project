@@ -1,256 +1,248 @@
 {
-  "team_id": "20230360",
-  "version": 10,
-  "self_reported_holdout_recall": null,
-  "join": {
-    "unmatched_before": 0.069,
-    "unmatched_zones": [
-      "Helwan",
-      "Shorouk",
-      "Tora"
-    ],
-    "fix": "Mapped legacy_name -> zone_name (zones.csv) in pickup_zone and dropoff_zone {'Shorouk': 'Shorouk District', 'Helwan': 'Helwan District', 'Tora': 'Tora District'}; unmatched rows after fix: 0."
-  },
-  "shift": {
-    "field": "distance_km",
-    "day_estimate": "2026-08-25"
-  },
-  "leakage": {
-    "columns_removed": [
-      "actual_trip_time_min",
-      "cancel_reason",
-      "driver_arrival_min",
-      "trip_rating"
-    ],
-    "single_feature_auc": {
-      "actual_trip_time_min": 1.0,
-      "cancel_reason": 1.0,
-      "driver_arrival_min": 1.0,
-      "trip_rating": 0.85
-    }
-  },
-  "mnar": {
-    "weather_missing_share": 0.045,
-    "weather_missing_fail_diff": 0.05,
-    "rating_missing_share": 0.117,
-    "rating_missing_fail_diff": 0.042,
-    "interpretation": "informative"
-  },
-  "confounding": {
-    "global_slope": -0.16,
-    "within_slope": 0.493,
-    "confounder": "pickup_zone_type"
-  },
-  "validation": {
-    "logistic": {
-      "auc": null,
-      "recall_at_15": null,
-      "brier": null,
-      "cost": null
-    },
-    "hgb": {
-      "auc": null,
-      "recall_at_15": null,
-      "brier": null,
-      "cost": null
-    },
-    "knn_fixed": {
-      "k": null,
-      "auc": null,
-      "recall_at_15": null,
-      "brier": null,
-      "cost": null
-    },
-    "local_k": {
-      "auc": 0.8683017142857142,
-      "recall_at_15": 0.5231578947368422,
-      "brier": 0.09854162420629387,
-      "cost": 0.3175586854460094
-    },
-    "nn": {
-      "auc": null,
-      "recall_at_15": null,
-      "hidden_layers": [],
-      "early_stopping": null
-    }
-  },
-  "knn_scaling": "scaled or unscaled",
-  "investigation": {
-    "recall_before_fix": 0.17685589519650655,
-    "recall_after_fix": 0.7620087336244541
-  },
-  "local_k": {
-    "k_selected_on": "train_only",
-    "n_resamples": 5,
-    "delta_cost_mean": -0.00396664412891593,
-    "delta_cost_std": 0.04126212241204173,
-    "claim": "no_difference",
-    "mean_k_by_zone_type": {
-      "airport": 6.414864808548485,
-      "downtown": 2.2278606382368946,
-      "midtown": 2.8270444498705025,
-      "new_city": 7.3918071173501945,
-      "suburb": 5.8814909002040405
-    },
-    "failure_case_trip_ids": [
-      122249,
-      122251,
-      123199
-    ],
-    "failure_reasons": [
-      "Trip 122249 failed but was predicted safe (p=0.00): its 3 nearest training trips had labels [0, 0, 0] (k_i [1, 1, 1], mean consensus 0.00), so the neighbour average ignored what made this request risky or safe (ETA 8.9 min, surge 1.1, downtown pickup, weather missing).",
-      "Trip 122251 failed but was predicted safe (p=0.00): its 3 nearest training trips had labels [0, 0, 0] (k_i [1, 1, 1], mean consensus 0.00), so the neighbour average ignored what made this request risky or safe (ETA 11.8 min, surge 1.0, downtown pickup, weather missing).",
-      "Trip 123199 did not fail but was predicted risky (p=1.00): its 3 nearest training trips had labels [1, 1, 1] (k_i [3, 3, 3], mean consensus 1.00), so the neighbour average ignored what made this request risky or safe (ETA 10.3 min, surge 1.0, midtown pickup, weather clear)."
-    ]
-  },
-  "segment_interpretations": {
-    "0": "High-fare customers: 12% of customers (644), 4.5 requests each, failure rate 0.10, average fare 183 EGP, distance 18.3 km, night share 0.16.",
-    "1": "Night riders: 15% of customers (788), 4.0 requests each, failure rate 0.24, average fare 79 EGP, distance 10.4 km, night share 0.87.",
-    "2": "Surge-exposed customers: 29% of customers (1523), 6.7 requests each, failure rate 0.06, average fare 101 EGP, distance 7.7 km, night share 0.04.",
-    "3": "High-failure customers: 22% of customers (1152), 6.4 requests each, failure rate 0.45, average fare 100 EGP, distance 13.6 km, night share 0.08.",
-    "4": "Occasional riders: 23% of customers (1222), 2.5 requests each, failure rate 0.02, average fare 85 EGP, distance 9.8 km, night share 0.08."
-  },
-  "review_disagreements": [
-    {
-      "review_id": "56a453a55f",
-      "nb_pred": "Bad",
-      "svm_pred": "Very bad",
-      "why": "The reviewer says the food sounded great and mentions two good things, so NB, which adds up each word separately, counted words like great, good and nice as positive evidence and chose Bad, while the SVM gave more weight to gross, waste and never and chose the correct label Very bad."
-    },
-    {
-      "review_id": "3318ac36f8",
-      "nb_pred": "Very bad",
-      "svm_pred": "Very good",
-      "why": "The reviewer is shopping for an iPhone speaker and recalls a very bad past experience, so NB was pushed toward Very bad by words like phone, iphone, amazon and jobs, while the SVM focused on positive words like pleasantly, definitely and nice and chose Very good, which is closer to the true label Excellent."
-    },
-    {
-      "review_id": "f99bdacfe9",
-      "nb_pred": "Excellent",
-      "svm_pred": "Very good",
-      "why": "This reviewer loves the place and says the staff is friendly and the food is delicious, so NB treated words like love, hangout and staff as strong evidence for the top label Excellent, while the SVM also counted words such as but, move and really and settled one step lower on Very good."
-    },
-    {
-      "review_id": "3b7fa0d52c",
-      "nb_pred": "Bad",
-      "svm_pred": "Very good",
-      "why": "The review is mixed because it calls the store standard fare but complains that parking can be atrocious, so NB was pushed to Bad by words like atrocious and walmart, while the SVM relied on milder words like standard, packed and bit and chose Very good."
-    },
-    {
-      "review_id": "a1d76021d2",
-      "nb_pred": "Very good",
-      "svm_pred": "Excellent",
-      "why": "This review has only two short sentences praising the martinis and the modern bar, so NB relied on topic words like martini, bar and modern to choose Very good, while the SVM gave weight to words like crazy, lounge and get and chose the higher label Excellent."
-    }
-  ],
-  "nn_scaling": {
-    "auc_scaled": null,
-    "auc_unscaled": null
-  },
-  "nn_decision": "deploy or do_not_deploy",
-  "segmentation": {
-    "method": "KMeans",
-    "k": 5,
-    "features": [
-      "log_requests",
-      "fail_rate",
-      "avg_fare",
-      "avg_distance_km",
-      "avg_surge",
-      "avg_eta_min",
-      "night_share"
-    ],
-    "scaled": true,
-    "silhouette": 0.2219643255636577,
-    "stability_ari": 0.9925528402231425,
-    "stability_method": "mean pairwise ARI of 5 K-means runs with different seeds (n_init=10 each)"
-  },
-  "decision": {
-    "rules_version": "V4",
-    "policy_name": "lambda-priced greedy (proposed)",
-    "public_holdout": {
-      "n_requests": 2858,
-      "capacity": 428,
-      "budget": 8574.0,
-      "n_actions": 428,
-      "total_cost": 8300.0,
-      "est_benefit": {
-        "no_action": 0.0,
-        "top_risk_contact": 2910.77,
-        "cost_aware": 7042.72,
-        "proposed": 7089.3
-      }
-    },
-    "segments_analysis": {
-      "validation": "last 20% of trips.csv in time order; history from the first 80% only; true labels",
-      "policy_without_segments_sim": 13039.0,
-      "policy_with_segments_sim": 12820.5,
-      "difference": -218.5,
-      "difference_std": 134.2,
-      "claim": "no_difference",
-      "explanation": "To test whether customer segments improve decisions, we used the validation split (the last 20 percent of trips.csv in time order) and the true outcomes. The policy without segments gained 13039.0 EGP in simulation. The policy that blends each customer's own loss with the average loss of their segment gained 12820.5 EGP, which is 218.5 EGP lower (difference -218.5, bootstrap std 134.2). Since 218.5 is smaller than 2 x 134.2 = 268.4, the difference is not clear enough to call, so our claim is no_difference: the segments did not improve the decisions. A likely reason is that each customer's own completed-trip history already gives the loss estimate, so the segment average adds little.",
-      "segment_table": [
-        {
-          "cluster": -1,
-          "n_requests": 101,
-          "mean_est_loss": 51.78,
-          "share_actioned": 0.198
-        },
-        {
-          "cluster": 0,
-          "n_requests": 298,
-          "mean_est_loss": 122.48,
-          "share_actioned": 0.0805
-        },
-        {
-          "cluster": 1,
-          "n_requests": 295,
-          "mean_est_loss": 90.92,
-          "share_actioned": 0.1797
-        },
-        {
-          "cluster": 2,
-          "n_requests": 1010,
-          "mean_est_loss": 138.31,
-          "share_actioned": 0.099
-        },
-        {
-          "cluster": 3,
-          "n_requests": 735,
-          "mean_est_loss": 118.33,
-          "share_actioned": 0.2354
-        },
-        {
-          "cluster": 4,
-          "n_requests": 419,
-          "mean_est_loss": 83.56,
-          "share_actioned": 0.1384
-        }
-      ]
-    },
-    "calibration": {
-      "method": "isotonic regression",
-      "split": "fit on the first half of the validation split (time order), tested on the second half",
-      "brier_before": 0.05155,
-      "brier_after": 0.05121
-    },
-    "uncertainty": {
-      "metric": "recall_at_15",
-      "point": 0.7105,
-      "ci_low": 0.6846,
-      "ci_high": 0.7388,
-      "method": "bootstrap over validation requests",
-      "n_resamples": 1000
-    },
-    "error_by_group": {
-      "group": "pickup_zone_type",
-      "miss_rate": {
-        "airport": 0.0619,
-        "downtown": 0.1736,
-        "midtown": 0.1374,
-        "new_city": 0.7725,
-        "suburb": 0.1403
-      },
-      "worst_group": "new_city"
-    }
-  }
+	"team_id": "20230360",
+	"version": 10,
+	"self_reported_holdout_recall": 0.7105263157894737,
+	"join": {
+		"unmatched_before": 0.069,
+		"unmatched_zones": ["Helwan", "Shorouk", "Tora"],
+		"fix": "Mapped legacy_name -> zone_name (zones.csv) in pickup_zone and dropoff_zone {'Shorouk': 'Shorouk District', 'Helwan': 'Helwan District', 'Tora': 'Tora District'}; unmatched rows after fix: 0."
+	},
+	"shift": {
+		"field": "distance_km",
+		"day_estimate": "2026-08-25"
+	},
+	"leakage": {
+		"columns_removed": [
+			"actual_trip_time_min",
+			"cancel_reason",
+			"driver_arrival_min",
+			"trip_rating"
+		],
+		"single_feature_auc": {
+			"actual_trip_time_min": 1.0,
+			"cancel_reason": 1.0,
+			"driver_arrival_min": 1.0,
+			"trip_rating": 0.85
+		}
+	},
+	"mnar": {
+		"weather_missing_share": 0.045,
+		"weather_missing_fail_diff": 0.05,
+		"rating_missing_share": 0.117,
+		"rating_missing_fail_diff": 0.042,
+		"interpretation": "informative"
+	},
+	"confounding": {
+		"global_slope": -0.16,
+		"within_slope": 0.493,
+		"confounder": "pickup_zone_type"
+	},
+	"validation": {
+		"logistic": {
+			"auc": 0.8896558195488722,
+			"recall_at_15": 0.48105263157894734,
+			"brier": 0.09741982289257493,
+			"cost": 0.25746478873239437
+		},
+		"hgb": {
+			"auc": 0.9642521503759398,
+			"recall_at_15": 0.7105263157894737,
+			"brier": 0.05137549492271893,
+			"cost": 0.14835680751173708
+		},
+		"knn_fixed": {
+			"k": 101,
+			"auc": 0.869608902255639,
+			"recall_at_15": 0.47789473684210526,
+			"brier": 0.11102891965392327,
+			"cost": 0.3353990610328639
+		},
+		"local_k": {
+			"auc": 0.8683017142857142,
+			"recall_at_15": 0.5231578947368422,
+			"brier": 0.09854162420629387,
+			"cost": 0.3175586854460094
+		},
+		"nn": {
+			"auc": 0.9441248721804513,
+			"recall_at_15": 0.6526315789473685,
+			"hidden_layers": [64, 32],
+			"early_stopping": true
+		}
+	},
+	"knn_scaling": "scaled",
+	"investigation": {
+		"recall_before_fix": 0.17685589519650655,
+		"recall_after_fix": 0.7620087336244541
+	},
+	"local_k": {
+		"k_selected_on": "train_only",
+		"n_resamples": 5,
+		"delta_cost_mean": -0.00396664412891593,
+		"delta_cost_std": 0.04126212241204173,
+		"claim": "no_difference",
+		"mean_k_by_zone_type": {
+			"airport": 6.414864808548485,
+			"downtown": 2.2278606382368946,
+			"midtown": 2.824145899145865,
+			"new_city": 7.38855447776761,
+			"suburb": 5.882292503410454
+		},
+		"failure_case_trip_ids": [122249, 122251, 123199],
+		"failure_reasons": [
+			"Trip 122249 failed but was predicted safe (p=0.00): its 3 nearest training trips had labels [0, 0, 0] (k_i [1, 1, 1], mean consensus 0.00), so the neighbour average ignored what made this request risky or safe (ETA 8.9 min, surge 1.1, downtown pickup, weather missing).",
+			"Trip 122251 failed but was predicted safe (p=0.00): its 3 nearest training trips had labels [0, 0, 0] (k_i [1, 1, 1], mean consensus 0.00), so the neighbour average ignored what made this request risky or safe (ETA 11.8 min, surge 1.0, downtown pickup, weather missing).",
+			"Trip 123199 did not fail but was predicted risky (p=1.00): its 3 nearest training trips had labels [1, 1, 1] (k_i [3, 3, 3], mean consensus 1.00), so the neighbour average ignored what made this request risky or safe (ETA 10.3 min, surge 1.0, midtown pickup, weather clear)."
+		]
+	},
+	"segment_interpretations": {
+		"0": "High-fare customers: 12% of customers (644), 4.5 requests each, failure rate 0.10, average fare 183 EGP, distance 18.3 km, night share 0.16.",
+		"1": "Night riders: 15% of customers (788), 4.0 requests each, failure rate 0.24, average fare 79 EGP, distance 10.4 km, night share 0.87.",
+		"2": "Surge-exposed customers: 29% of customers (1523), 6.7 requests each, failure rate 0.06, average fare 101 EGP, distance 7.7 km, night share 0.04.",
+		"3": "High-failure customers: 22% of customers (1152), 6.4 requests each, failure rate 0.45, average fare 100 EGP, distance 13.6 km, night share 0.08.",
+		"4": "Occasional riders: 23% of customers (1222), 2.5 requests each, failure rate 0.02, average fare 85 EGP, distance 9.8 km, night share 0.08."
+	},
+	"review_disagreements": [
+		{
+			"review_id": "56a453a55f",
+			"nb_pred": "Bad",
+			"svm_pred": "Very bad",
+			"why": "The reviewer says the food sounded great and mentions two good things, so NB, which adds up each word separately, counted words like great, good and nice as positive evidence and chose Bad, while the SVM gave more weight to gross, waste and never and chose the correct label Very bad."
+		},
+		{
+			"review_id": "3318ac36f8",
+			"nb_pred": "Very bad",
+			"svm_pred": "Very good",
+			"why": "The reviewer is shopping for an iPhone speaker and recalls a very bad past experience, so NB was pushed toward Very bad by words like phone, iphone, amazon and jobs, while the SVM focused on positive words like pleasantly, definitely and nice and chose Very good, which is closer to the true label Excellent."
+		},
+		{
+			"review_id": "f99bdacfe9",
+			"nb_pred": "Excellent",
+			"svm_pred": "Very good",
+			"why": "This reviewer loves the place and says the staff is friendly and the food is delicious, so NB treated words like love, hangout and staff as strong evidence for the top label Excellent, while the SVM also counted words such as but, move and really and settled one step lower on Very good."
+		},
+		{
+			"review_id": "3b7fa0d52c",
+			"nb_pred": "Bad",
+			"svm_pred": "Very good",
+			"why": "The review is mixed because it calls the store standard fare but complains that parking can be atrocious, so NB was pushed to Bad by words like atrocious and walmart, while the SVM relied on milder words like standard, packed and bit and chose Very good."
+		},
+		{
+			"review_id": "a1d76021d2",
+			"nb_pred": "Very good",
+			"svm_pred": "Excellent",
+			"why": "This review has only two short sentences praising the martinis and the modern bar, so NB relied on topic words like martini, bar and modern to choose Very good, while the SVM gave weight to words like crazy, lounge and get and chose the higher label Excellent."
+		}
+	],
+	"nn_scaling": {
+		"auc_scaled": 0.9441248721804513,
+		"auc_unscaled": 0.9259724511278196
+	},
+	"nn_decision": "do_not_deploy",
+	"segmentation": {
+		"method": "KMeans",
+		"k": 5,
+		"features": [
+			"log_requests",
+			"fail_rate",
+			"avg_fare",
+			"avg_distance_km",
+			"avg_surge",
+			"avg_eta_min",
+			"night_share"
+		],
+		"scaled": true,
+		"silhouette": 0.2219643255636577,
+		"stability_ari": 0.9925528402231425,
+		"stability_method": "mean pairwise ARI of 5 K-means runs with different seeds (n_init=10 each)"
+	},
+	"decision": {
+		"rules_version": "V4",
+		"policy_name": "lambda-priced greedy (proposed)",
+		"public_holdout": {
+			"n_requests": 2858,
+			"capacity": 428,
+			"budget": 8574.0,
+			"n_actions": 428,
+			"total_cost": 8300.0,
+			"est_benefit": {
+				"no_action": 0.0,
+				"top_risk_contact": 2910.77,
+				"cost_aware": 7042.72,
+				"proposed": 7089.3
+			}
+		},
+		"segments_analysis": {
+			"validation": "last 20% of trips.csv in time order; history from the first 80% only; true labels",
+			"policy_without_segments_sim": 13039.0,
+			"policy_with_segments_sim": 12820.5,
+			"difference": -218.5,
+			"difference_std": 134.2,
+			"claim": "no_difference",
+			"explanation": "To test whether customer segments improve decisions, we used the validation split (the last 20 percent of trips.csv in time order) and the true outcomes. The policy without segments gained 13039.0 EGP in simulation. The policy that blends each customer's own loss with the average loss of their segment gained 12820.5 EGP, which is 218.5 EGP lower (difference -218.5, bootstrap std 134.2). Since 218.5 is smaller than 2 x 134.2 = 268.4, the difference is not clear enough to call, so our claim is no_difference: the segments did not improve the decisions. A likely reason is that each customer's own completed-trip history already gives the loss estimate, so the segment average adds little.",
+			"segment_table": [
+				{
+					"cluster": -1,
+					"n_requests": 101,
+					"mean_est_loss": 51.78,
+					"share_actioned": 0.198
+				},
+				{
+					"cluster": 0,
+					"n_requests": 298,
+					"mean_est_loss": 122.48,
+					"share_actioned": 0.0805
+				},
+				{
+					"cluster": 1,
+					"n_requests": 295,
+					"mean_est_loss": 90.92,
+					"share_actioned": 0.1797
+				},
+				{
+					"cluster": 2,
+					"n_requests": 1010,
+					"mean_est_loss": 138.31,
+					"share_actioned": 0.099
+				},
+				{
+					"cluster": 3,
+					"n_requests": 735,
+					"mean_est_loss": 118.33,
+					"share_actioned": 0.2354
+				},
+				{
+					"cluster": 4,
+					"n_requests": 419,
+					"mean_est_loss": 83.56,
+					"share_actioned": 0.1384
+				}
+			]
+		},
+		"calibration": {
+			"method": "isotonic regression",
+			"split": "fit on the first half of the validation split (time order), tested on the second half",
+			"brier_before": 0.05155,
+			"brier_after": 0.05121
+		},
+		"uncertainty": {
+			"metric": "recall_at_15",
+			"point": 0.7105,
+			"ci_low": 0.6846,
+			"ci_high": 0.7388,
+			"method": "bootstrap over validation requests",
+			"n_resamples": 1000
+		},
+		"error_by_group": {
+			"group": "pickup_zone_type",
+			"miss_rate": {
+				"airport": 0.0619,
+				"downtown": 0.1736,
+				"midtown": 0.1374,
+				"new_city": 0.7725,
+				"suburb": 0.1403
+			},
+			"worst_group": "new_city"
+		}
+	}
 }

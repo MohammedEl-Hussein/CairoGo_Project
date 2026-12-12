@@ -62,7 +62,6 @@ def main():
     print(f"NB accuracy {acc_nb:.3f} | SVM accuracy {acc_svm:.3f} | disagreements {len(dis)} of {len(test)}\n")
     for r in candidates():
         print("review_id:", r.review_id, "| true:", r.rating_label, "| NB:", r.nb_pred, "| SVM:", r.svm_pred)
-        print("TEXT:", r.text[:300].replace("\n", " "))
         print("  words pushing NB:", top_words("nb", r), "| words pushing SVM:", top_words("svm", r), "\n")
     rows = []
     for rid, why in WHY.items():
